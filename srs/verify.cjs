@@ -272,11 +272,74 @@ test('新卡按课次、语言额度引入，拼写次日开放，日志清理�
 });
 test('拼写 NFC、重音、变音符、大小写、空格的三档判定',() => {
   for (const [input,target,lang,grade] of [
-    [' cafe\u0301 ','café','es',4],['cafe','café','es',3],['niño','niño','es',4],['nino','niño','es',3],
+    [' cafe\u0301 ','café','es',4],['cafe','café','es',3],['niño','niño','es',4],['nino','niño','es',0],
     ['telefono','teléfono','es',3],['telephono','teléfono','es',0],['Hola','hola','es',0],
-    ['телефон','телефо́н','ru',4],['те́лефон','телефо́н','ru',4],['елка','ёлка','ru',3],['музеи','музе́й','ru',3],
+    ['телефон','телефо́н','ru',4],['те́лефон','телефо́н','ru',4],['елка','ёлка','ru',0],['музеи','музе́й','ru',0],
     ['por favor','por favor','es',4],['por  favor','por favor','es',0],['','hola','es',0]
   ]) assert.equal(api.spellingResult(input,target,lang).grade,grade,input);
+});
+test('课件校对：俄语词卡、变位、练习答案和阅读统一使用已核定的重音',() => {
+  const row=initialRows.find(r=>r.id==='ru-0276');
+  assert.equal(row.front,'сиде́ть');
+  assert.match(row.note,/сижу́；ты сиди́шь；он\/она́ сиди́т；мы сиди́м；вы сиди́те；они́ сидя́т/);
+  assert(api.LESSONS['ru-07'].exercises.some(q=>q.prompt.includes(row.front)&&q.answer==='сиди́т'));
+  assert(api.READINGS['ru-r06'].sentences.some(s=>s.text.includes('сиди́т')));
+  assert.doesNotMatch(html,/(?:си́д(?:еть|ишь|ит|им|ите|ят)|о́твет|слова́ри|получи́м|получи́т|получа́т|хо́тят)(?![а-яё])/u);
+});
+test('课件校对：西语、俄语和哈语的独立字母不能漏写或混写',() => {
+  for(const [lang,letter,wrong] of [['es','ñ','n'],['ru','й','и'],['kk','й','и']]) {
+    const cards=api.expandCards(initialRows).filter(c=>c.direction==='p'&&c.row.lang===lang&&c.row.front.includes(letter));
+    assert(cards.length>0,lang);
+    for (const {row} of cards) {
+      assert.equal(api.spellingResult(row.front.replace(letter,wrong),row.front,lang).grade,0,row.id);
+    }
+  }
+  assert(api.LANG_INFO.kk.hint.includes('\u04bb'));
+  assert(!api.LANG_INFO.kk.hint.includes('h'));
+  assert.equal(api.spellingResult('жиhаз','жиһаз','kk').grade,0);
+  assert.equal(api.spellingResult('nin\u0303o','niño','es').grade,4);
+});
+test('课件校对：es-r01 推断题结合工作日和周日行程',() => {
+  const item=api.READINGS['es-r01'];
+  assert(item.sentences.some(s=>s.text.includes('El jueves y el viernes trabaja')));
+  assert(item.sentences.some(s=>s.text.includes('El domingo')&&s.text.includes('parque')));
+  assert.match(item.questions[3].prompt,/不想打扰他工作/);
+  assert.equal(item.questions[3].answer,'星期天在公园');
+});
+test('课件校对：选择题首次显示打乱顺序，重绘时保持排列，原选项及答案不变',() => {
+  const {api:a,context,document}=createAPI(true);
+  // 仅在这个测试的页面中固定随机序列，避免分布检查偶发失败。
+  vm.runInContext('let seed=97531; Math.random=()=>((seed=(1664525*seed+1013904223)>>>0)/4294967296)',context);
+  a.initialize();
+  const before=plain(a.getData().state);
+  for (const [collection,type] of [[a.LESSONS,'exercise'],[a.READINGS,'question']]) {
+    const groups=new Map();
+    for (const [id,item] of Object.entries(collection)) {
+      const questions=item.exercises||item.questions,original=plain(questions);
+      if (type==='exercise') a.openLesson(id); else a.openReadingItem(id);
+      const options=()=>document.querySelectorAll('[data-'+type+']').map(form=>
+        form.querySelectorAll('option').slice(1).map(o=>o.getAttribute('value')));
+      const shown=options();
+      if (type==='exercise') a.openLesson(id); else a.toggleReadingZh();
+      assert.deepEqual(options(),shown,id+' 重绘');
+      assert.deepEqual(plain(questions),original,id+' 题库');
+      original.forEach((q,i)=>{
+        if (!q.options) return;
+        assert.deepEqual([...shown[i]].sort(),[...q.options].sort(),id+' 可选项');
+        const pos=shown[i].indexOf(q.answer);
+        assert.notEqual(pos,-1,id+' 答案');
+        if (!groups.has(item.lang)) groups.set(item.lang,[]);
+        groups.get(item.lang).push(pos);
+      });
+    }
+    for (const [lang,positions] of groups) {
+      assert(new Set(positions).size>=3,lang+' 正确项位置过于集中');
+      assert.doesNotMatch(positions.join(''),/(\d)\1{11}/,lang+' 连续 12 道同位置');
+      assert(positions.filter(x=>x===0).length<positions.length*0.6,lang+' 正确项过多排在首位');
+    }
+  }
+  assert.deepEqual(plain(a.getData().state),before);
+  assert.equal(a.getData().dirty,false);
 });
 test('旧课拼写卡例句可挖空；边界不会误遮单词内部，俄语重音不泄露答案',() => {
   for(const row of initialRows.filter(r=>!['uz','kk'].includes(r.lang) && !S1_LESSONS.includes(r.lesson) && !S2_LESSONS.includes(r.lesson) && !S3_LESSONS.includes(r.lesson) && !S4_LESSONS.includes(r.lesson) && !R1_LESSONS.includes(r.lesson) && !R2_LESSONS.includes(r.lesson) && !R3_LESSONS.includes(r.lesson) && !R4_LESSONS.includes(r.lesson) && !R5_LESSONS.includes(r.lesson) && !R6_LESSONS.includes(r.lesson) && !api.recognitionOnly(r))) assert(!api.clozeExample(row).includes('此例句没有'),row.id+' '+row.front);
@@ -4235,7 +4298,7 @@ test('哈萨克语拉丁写法：2021 年方案逐字母转写；课程、复习
   const kkRow=initialRows.find(row=>row.lang==='kk'&&!row.tags.split(';').some(tag=>['letter','phrase'].includes(tag)));
   const card=id=>a.expandCards([kkRow]).find(item=>item.direction===id);
   // 识别卡：正面显示词条的拉丁写法。
-  a.setSession({day:'2026-09-30',lang:'kk',queue:[card('r')],again:[],done:0});
+  a.setSession({day:a.localDay(),lang:'kk',queue:[card('r')],again:[],done:0});
   document.getElementById('app').listeners.click[0]({target:{closest:()=>document.querySelectorAll('[data-tab]').find(node=>node.dataset.tab==='review')}});
   assert(document.getElementById('app').innerHTML.includes('>'+api.kkLatin(kkRow.front)+'<'),'识别卡显示拉丁写法');
   // 拼写卡作答前的正面模板里没有拉丁写法，避免提示答案。

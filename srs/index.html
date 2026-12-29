@@ -5986,7 +5986,7 @@
     "lesson": "ru-06",
     "front": "зна́ть",
     "back": "知道",
-    "example": "Я хочу́ зна́ть о́твет.",
+    "example": "Я хочу́ зна́ть отве́т.",
     "example_zh": "我想知道答案。",
     "note": "动词不定式；未完成体；第一变位；六个人称：я зна́ю；ты зна́ешь；он/она́ зна́ет；мы зна́ем；вы зна́ете；они́ зна́ют",
     "tags": "动词;不定式"
@@ -6930,11 +6930,11 @@
     "id": "ru-0276",
     "lang": "ru",
     "lesson": "ru-07",
-    "front": "си́деть",
+    "front": "сиде́ть",
     "back": "坐",
-    "example": "Я люблю́ си́деть в ко́мнате.",
+    "example": "Я люблю́ сиде́ть в ко́мнате.",
     "example_zh": "我喜欢坐在房间里。",
-    "note": "动词不定式；未完成体；第二变位；六个人称：я сижу́；ты си́дишь；он/она́ си́дит；мы си́дим；вы си́дите；они́ си́дят",
+    "note": "动词不定式；未完成体；第二变位；六个人称：я сижу́；ты сиди́шь；он/она́ сиди́т；мы сиди́м；вы сиди́те；они́ сидя́т",
     "tags": "动词;不定式"
   },
   {
@@ -34696,7 +34696,7 @@
     "lesson": "ru-25",
     "front": "че́рез неде́лю",
     "back": "一周后",
-    "example": "Че́рез неде́лю мы получи́м отве́т.",
+    "example": "Че́рез неде́лю мы полу́чим отве́т.",
     "example_zh": "一周后我们会收到回复。",
     "note": "че́рез + 宾格表示从现在起经过多长时间",
     "tags": "时间表达"
@@ -37228,7 +37228,7 @@
     "back": "坐下；上车",
     "example": "Мы сади́мся за стол.",
     "example_zh": "我们在桌边坐下。",
-    "note": "动词不定式；未完成体；六个人称（现在时）：я сажу́сь；ты сади́шься；он/она́ сади́тся；мы сади́мся；вы сади́тесь；они́ садя́тся；过去时四形式：сади́лся / сади́лась / сади́лось / сади́лись；体配对：сади́ться — сесть；表示坐下这一动作；си́деть 表示已经坐着的状态",
+    "note": "动词不定式；未完成体；六个人称（现在时）：я сажу́сь；ты сади́шься；он/она́ сади́тся；мы сади́мся；вы сади́тесь；они́ садя́тся；过去时四形式：сади́лся / сади́лась / сади́лось / сади́лись；体配对：сади́ться — сесть；表示坐下这一动作；сиде́ть 表示已经坐着的状态",
     "tags": "动词;不定式;反身动词"
   },
   {
@@ -69444,7 +69444,7 @@ const LANG_INFO = {
   ru:{short:'俄语',long:'俄语',newPerDay:10,cyrillic:true,stress:true,apostrophe:false,hint:'（可不写重音标记）'},
   ms:{short:'马来语',long:'马来语',newPerDay:10,cyrillic:false,stress:false,apostrophe:false,hint:'（按词表大小写输入）'},
   uz:{short:'乌兹别克语',long:'乌兹别克语',newPerDay:0,cyrillic:false,stress:false,apostrophe:true,hint:'（oʻ、gʻ 的撇号可用普通单引号代替）'},
-  kk:{short:'哈萨克语',long:'哈萨克语',newPerDay:0,cyrillic:true,stress:false,apostrophe:false,latin:true,hint:'（注意 ә ғ қ ң ө ұ ү h і 的写法）'}
+  kk:{short:'哈萨克语',long:'哈萨克语',newPerDay:0,cyrillic:true,stress:false,apostrophe:false,latin:true,hint:'（注意 ә ғ қ ң ө ұ ү һ і 的写法）'}
 };
 const langLabel = lang => lang+' · '+LANG_INFO[lang].short;
 const cyrText = lang => LANG_INFO[lang].cyrillic ? 'ru-text' : '';
@@ -69625,8 +69625,9 @@ function spellingResult(input, target, lang) {
   };
   const actual = normal(input), expected = normal(target);
   if (actual === expected) return {grade:4,kind:'exact',message:'完全一致'};
-  const plain = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-  if (plain(actual) === plain(expected)) return {grade:3,kind:'symbols',message:'拼写对了，符号错了'};
+  // 只把西语重音位置或遗漏视为符号差异。ñ、й、ё 等字母必须完整保留。
+  const withoutAcute = text => text.normalize('NFD').replace(/\u0301/g,'');
+  if (lang === 'es' && withoutAcute(actual) === withoutAcute(expected)) return {grade:3,kind:'symbols',message:'拼写对了，符号错了'};
   return {grade:0,kind:'wrong',message:'拼写不一致'};
 }
 function clozeExample(row) {
@@ -74297,7 +74298,7 @@ const LESSONS = {
     {prompt:'写完整形式：об Анто́н →',answer:'об Анто́не'},
     {prompt:'选择介词：____ рабо́те（在工作场所）',options:['в','на'],answer:'на'},
     {prompt:'选择介词：____ Пеки́не（在北京）',options:['в','на'],answer:'в'},
-    {prompt:'第二变位：Он ____ в ко́мнате。（си́деть）',answer:'си́дит'},
+    {prompt:'第二变位：Он ____ в ко́мнате。（сиде́ть）',answer:'сиди́т'},
     ...RU07_READING.questions
   ]},
   'ru-08': {name:'宾格；复数主格复习；月度检查点 2',lang:'ru',week:8,dates:'11-02 至 11-08',dailyTime:'每天 30 分钟 + 周末系统块 60 分钟',goal:'能写宾格单数直接宾语，区分有生命和无生命，复习复数主格；11-08 做月度检查点 2。配合《东方大学俄语（新版）》第 4 课。',writingTask:'写 5 句「我读什么、看什么、喜欢什么」；11-08 按 framework/metrics-and-review.md 做月度检查点 2 自测。',explanation:russianAccusativeExplanation,reading:RU08_READING,exercises:[
@@ -80259,7 +80260,7 @@ function russianNounGenderExplanation() {
   <h4>复数主格</h4><ul>
   <li>多数阳性和阴性词按词尾加 <span lang="ru">-ы / -и</span>：<span lang="ru">шка́ф → шка́фы</span>、<span lang="ru">ла́мпа → ла́мпы</span>。г、к、х、ж、ч、ш、щ 后按七字母规则写 <span lang="ru">-и</span>：<span lang="ru">ру́чка → ру́чки</span>、<span lang="ru">врач → врачи́</span>。</li>
   <li>中性 <span lang="ru">-о / -е</span> 常用 <span lang="ru">-а / -я</span>：<span lang="ru">сло́во → слова́</span>、<span lang="ru">зда́ние → зда́ния</span>。</li>
-  <li><span lang="ru">-ь</span> 结尾常变成 <span lang="ru">-и</span>：<span lang="ru">тетра́дь → тетра́ди</span>、<span lang="ru">слова́рь → слова́ри</span>。</li>
+  <li><span lang="ru">-ь</span> 结尾常变成 <span lang="ru">-и</span>：<span lang="ru">тетра́дь → тетра́ди</span>、<span lang="ru">слова́рь → словари́</span>。</li>
   <li>本周只先记五个不规则复数：<span lang="ru">друг → друзья́</span>、<span lang="ru">брат → бра́тья</span>、<span lang="ru">дом → дома́</span>、<span lang="ru">го́род → города́</span>、<span lang="ru">сту́л → сту́лья</span>。重音也要跟着词形记。</li></ul>
   <h4>Э́то、Кто э́то?、Что э́то?</h4><p><span lang="ru">Э́то + 主格名词</span> 是“这是……”。<span lang="ru">Кто э́то?</span> 问人或动物，回答也用 <span lang="ru">Э́то + 主格</span>；<span lang="ru">Что э́то?</span> 问物。否定只在 <span lang="ru">Э́то</span> 后加 <span lang="ru">не</span>：<span lang="ru">Э́то не шка́ф.</span> 本周不把 <span lang="ru">э́то</span> 当作要变格的普通形容词来背。</p>
   <h4>连接词与小词</h4><p><span lang="ru">и</span> 表并列，<span lang="ru">а</span> 引出对照，<span lang="ru">но</span> 表转折：<span lang="ru">Э́то по́лка, а э́то шка́ф.</span>；<span lang="ru">Э́то ма́ленький? Но…</span> 的完整形容词搭配留到以后。<span lang="ru">то́же</span> 是“也”，通常放在要强调的成分前后按例句记；<span lang="ru">ещё</span> 是“还、再”，<span lang="ru">о́чень</span> 是“非常”，<span lang="ru">вот</span> 可引出“这就是……”。</p>
@@ -80309,7 +80310,7 @@ function russianPrepositionalExplanation() {
   <tr><td>мы</td><td>-им</td><td lang="ru">говори́м</td><td lang="ru">смо́трим</td></tr>
   <tr><td>вы</td><td>-ите</td><td lang="ru">говори́те</td><td lang="ru">смо́трите</td></tr>
   <tr><td>они́</td><td>-ят / -ат</td><td lang="ru">говоря́т</td><td lang="ru">смо́трят</td></tr>
-  </tbody></table></div><p>本课还会见到 <span lang="ru">люби́ть、учи́ть、стоя́ть、лежа́ть、спа́ть、ви́деть、си́деть、звони́ть</span> 等。<span lang="ru">жить</span> 虽然以 <span lang="ru">-ить</span> 结尾，却是第一变位：<span lang="ru">живу́、живёшь、живёт、живём、живёте、живу́т</span>。带 <span lang="ru">-ся</span> 的 <span lang="ru">учи́ться</span> 先按整套记：<span lang="ru">учу́сь、у́чишься、у́чится、у́чимся、у́читесь、у́чатся</span>。</p>
+  </tbody></table></div><p>本课还会见到 <span lang="ru">люби́ть、учи́ть、стоя́ть、лежа́ть、спа́ть、ви́деть、сиде́ть、звони́ть</span> 等。<span lang="ru">жить</span> 虽然以 <span lang="ru">-ить</span> 结尾，却是第一变位：<span lang="ru">живу́、живёшь、живёт、живём、живёте、живу́т</span>。带 <span lang="ru">-ся</span> 的 <span lang="ru">учи́ться</span> 先按整套记：<span lang="ru">учу́сь、у́чишься、у́чится、у́чимся、у́читесь、у́чатся</span>。</p>
   <h4>地点名与写作</h4><p lang="ru">в Москве́ · в Пеки́не · в Кита́е · в Росси́и · в Аме́рике · в Испа́нии</p><p>写作 5 句时至少包含两个 <span lang="ru">в / на</span> 地点、一个 <span lang="ru">о / об</span> 话题，以及一个第二变位动词。</p></div>`;
 }
 
@@ -80465,7 +80466,7 @@ const READINGS = {
     {prompt:'阅读：胡安星期四和星期五做什么？',options:['在学校上课','在小商店工作','在医院工作'],answer:'在小商店工作'},
     {prompt:'阅读：胡安平时怎么去学校？',options:['走路','坐车','和安娜一起开车'],answer:'走路'},
     {prompt:'阅读：安娜在哪里工作？',options:['商店','大学','医院'],answer:'医院'},
-    {prompt:'推断：短文没有直接说安娜是不是学生。根据短文可以推出什么？',options:['安娜不上学，她已经在医院上班','安娜和胡安在同一所大学上学','安娜星期六在商店帮忙'],answer:'安娜不上学，她已经在医院上班'}
+    {prompt:'推断：朋友想见胡安，又不想打扰他工作。按文中的安排，哪次碰面最合适？',options:['星期天在公园','星期四在商店','星期五在商店'],answer:'星期天在公园'}
   ],keyWords:[
     {word:'el estudiante',zh:'学生（男性）'},
     {word:'la universidad',zh:'大学'},
@@ -82963,7 +82964,7 @@ const READINGS = {
   'ru-r06': {id:'ru-r06',lang:'ru',afterLesson:'ru-07',week:7,title:'我的兄弟',genre:'人物介绍',words:51,sentences:[
     {text:'Э́то мой брат.',zh:'这是我的兄弟。'},
     {text:'Он у́чится в университе́те.',zh:'他在大学读书。'},
-    {text:'Он ча́сто си́дит в библиоте́ке.',zh:'他常坐在图书馆里。'},
+    {text:'Он ча́сто сиди́т в библиоте́ке.',zh:'他常坐在图书馆里。'},
     {text:'Он лю́бит спо́рт и футбо́л.',zh:'他喜欢体育和足球。'},
     {text:'Иногда́ он игра́ет в футбо́л на стадио́не.',zh:'有时他在体育场踢足球。'},
     {text:'Пото́м он отдыха́ет в кафе́.',zh:'之后他在咖啡馆休息。'},
@@ -82995,7 +82996,7 @@ const READINGS = {
     {text:'Днём я покупа́ю биле́т на по́езд.',zh:'白天我买火车票。'},
     {text:'В ка́ссе я жду и повторя́ю но́вые слова́.',zh:'在售票处我一边等一边复习新词。'},
     {text:'Пото́м я встреча́ю дру́га.',zh:'然后我去见朋友。'},
-    {text:'Мы си́дим в кафе́ и говори́м о рабо́те.',zh:'我们坐在咖啡馆里谈工作。'},
+    {text:'Мы сиди́м в кафе́ и говори́м о рабо́те.',zh:'我们坐在咖啡馆里谈工作。'},
     {text:'Ве́чером я смотрю́ фи́льм.',zh:'晚上我看电影。'},
     {text:'Пото́м я пишу́ письмо́.',zh:'然后我写信。'},
     {text:'Иногда́ я забыва́ю пра́вило и смотрю́ в тетра́дь.',zh:'有时我忘了规则，就翻练习本。'},
@@ -89746,7 +89747,7 @@ const READINGS = {
         "zh": "她会为我们小组买几本新书。"
       },
       {
-        "text": "Послеза́втра чита́тели получа́т сообще́ние о вре́мени но́вого заня́тия.",
+        "text": "Послеза́втра чита́тели полу́чат сообще́ние о вре́мени но́вого заня́тия.",
         "zh": "后天，读者们会收到新课程活动时间的消息。"
       },
       {
@@ -91400,11 +91401,11 @@ const READINGS = {
       "zh": "图书馆位于市中心，在新书店附近。"
     },
     {
-      "text": "Там продаю́тся ру́сские кни́ги, слова́ри и ма́ленькие цветны́е блокно́ты.",
+      "text": "Там продаю́тся ру́сские кни́ги, словари́ и ма́ленькие цветны́е блокно́ты.",
       "zh": "那家店里有俄语书、词典和彩色小笔记本出售。"
     },
     {
-      "text": "Для на́ших встре́ч не на́до покупа́ть но́вые кни́ги и слова́ри.",
+      "text": "Для на́ших встре́ч не на́до покупа́ть но́вые кни́ги и словари́.",
       "zh": "参加我们的聚会无需购买新书和词典。"
     },
     {
@@ -91923,11 +91924,11 @@ const READINGS = {
       "zh": "学生、老师以及几位我们街区的居民参加了聚会。"
     },
     {
-      "text": "Снача́ла они́ обсужда́ли, каки́е кни́ги хо́тят чита́ть вме́сте.",
+      "text": "Снача́ла они́ обсужда́ли, каки́е кни́ги хотя́т чита́ть вме́сте.",
       "zh": "他们先讨论希望一起读哪些书。"
     },
     {
-      "text": "Студе́нты предпочита́ют коро́ткие расска́зы, а учителя́ хо́тят чита́ть рома́ны.",
+      "text": "Студе́нты предпочита́ют коро́ткие расска́зы, а учителя́ хотя́т чита́ть рома́ны.",
       "zh": "学生更喜欢短篇故事，而老师们想读长篇小说。"
     },
     {
@@ -92973,7 +92974,7 @@ const READINGS = {
       "zh": "楼梯旁挂着通知，里面有这次活动的安排。"
     },
     {
-      "text": "Снача́ла ка́ждый получи́т коро́ткий расска́з о челове́ке, кото́рый изуча́ет язы́к.",
+      "text": "Снача́ла ка́ждый полу́чит коро́ткий расска́з о челове́ке, кото́рый изуча́ет язы́к.",
       "zh": "首先，每个人会拿到一篇关于一个人学习语言的短文。"
     },
     {
@@ -99604,9 +99605,24 @@ function renderReview() {
   }).join('')}</div><p class="muted">建议只是默认高亮，最终评分由你决定。</p></div>`;
   return `<div class="study">${controls}<article class="panel review-card" id="review-card" tabindex="-1"><p class="kicker">${esc(row.lesson)} · ${spelling?'拼写卡':isLetter(row)?'字母识别卡':'识别卡'} · ${status} · 剩余 ${left} 张（含重学 ${session.again.length} 张）</p>${front}${back}</article><p class="kbd">空格：翻面／提交（输入框外） · Enter：提交拼写 · 1 / 2 / 3 / 4：评分。输入框内可正常输入空格。</p></div>`;
 }
+// 每次打开页面重新抽取顺序。翻译开关、答题反馈和切换课次只重绘，不改变顺序。
+const choiceOrders = new WeakMap();
+function renderChoices(question, selected) {
+  if (!choiceOrders.has(question)) {
+    const order = question.options.slice();
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    choiceOrders.set(question,order);
+  }
+  return choiceOrders.get(question).map(option =>
+    `<option value="${esc(option)}" ${selected===option?'selected':''}>${esc(option)}</option>`
+  ).join('');
+}
 function renderExercise(exercise,i,current) {
   const key = lesson+':'+i, work = exerciseWork.get(key), result = work?.result;
-  return `<form class="exercise" data-exercise="${i}"><label for="exercise-${i}">${i+1}. ${esc(exercise.prompt)} ${exercise.italic?`<i class="italic" lang="ru">${esc(exercise.italic)}</i>`:''}</label>${exercise.options?`<select name="answer" id="exercise-${i}" required><option value="">请选择</option>${exercise.options.map(option=>`<option value="${esc(option)}" ${work?.answer===option?'selected':''}>${esc(option)}</option>`).join('')}</select>`:`<input name="answer" id="exercise-${i}" type="text" lang="${current.lang}" value="${esc(work?.answer || '')}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done">`}<div class="actions"><button type="submit">检查</button></div><div class="exercise-result" aria-live="polite">${result?exerciseFeedback(result,exercise.answer,Boolean(exercise.options)):''}</div></form>`;
+  return `<form class="exercise" data-exercise="${i}"><label for="exercise-${i}">${i+1}. ${esc(exercise.prompt)} ${exercise.italic?`<i class="italic" lang="ru">${esc(exercise.italic)}</i>`:''}</label>${exercise.options?`<select name="answer" id="exercise-${i}" required><option value="">请选择</option>${renderChoices(exercise,work?.answer)}</select>`:`<input name="answer" id="exercise-${i}" type="text" lang="${current.lang}" value="${esc(work?.answer || '')}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done">`}<div class="actions"><button type="submit">检查</button></div><div class="exercise-result" aria-live="polite">${result?exerciseFeedback(result,exercise.answer,Boolean(exercise.options)):''}</div></form>`;
 }
 function renderLessons() {
   const current = LESSONS[lesson], lessonRows = rows.filter(row => row.lesson === lesson);
@@ -99633,7 +99649,7 @@ function renderReadings() {
 }
 function renderReadingQuestion(item,question,i) {
   const work = readingWork.get(item.id+':'+i), result = work?.result;
-  return `<form class="exercise" data-question="${i}"><label for="reading-q-${i}">${i+1}. ${esc(question.prompt)}</label><select name="answer" id="reading-q-${i}" required><option value="">请选择</option>${question.options.map(option=>`<option value="${esc(option)}" ${work?.answer===option?'selected':''}>${esc(option)}</option>`).join('')}</select><div class="actions"><button type="submit">检查</button></div><div class="exercise-result" aria-live="polite">${result?exerciseFeedback(result,question.answer,true):''}</div></form>`;
+  return `<form class="exercise" data-question="${i}"><label for="reading-q-${i}">${i+1}. ${esc(question.prompt)}</label><select name="answer" id="reading-q-${i}" required><option value="">请选择</option>${renderChoices(question,work?.answer)}</select><div class="actions"><button type="submit">检查</button></div><div class="exercise-result" aria-live="polite">${result?exerciseFeedback(result,question.answer,true):''}</div></form>`;
 }
 function renderReadingPage(item) {
   const record = readingRecord(item.id);
@@ -99654,6 +99670,9 @@ function finishReading(item) {
   state.readings[item.id] = {done:localDay(),score,total:item.questions.length};
   touch();
   return true;
+}
+function choiceResult(answer,expected) {
+  return answer === expected ? {grade:4,kind:'exact'} : {grade:0,kind:'wrong'};
 }
 function exerciseFeedback(result,answer,isChoice = false) {
   if (isChoice) return `<p class="feedback ${result.grade===4?'exact':'wrong'}">${result.grade===4?'正确':'选错了；正确答案：'+esc(answer)}</p>`;
@@ -99800,14 +99819,14 @@ function bindEvents() {
         state.settings.newPerDay = limits; resetSession(); touch(); showNotice('每日新卡数已应用，请保存文件。');
       } else if (form.dataset.question !== undefined && openReading && own(READINGS,openReading)) {
         const item = READINGS[openReading], i = Number(form.dataset.question), question = item.questions[i], answer = form.elements.answer.value;
-        const result = spellingResult(answer,question.answer,item.lang);
+        const result = choiceResult(answer,question.answer);
         readingWork.set(item.id+':'+i,{answer,result});
         form.querySelector('.exercise-result').innerHTML = exerciseFeedback(result,question.answer,true);
         if (finishReading(item)) render();
       } else if (form.dataset.exercise !== undefined) {
         const i = Number(form.dataset.exercise), exercise = LESSONS[lesson].exercises[i], answer = form.elements.answer.value;
-        const result = exercise.options && LESSONS[lesson].lang === 'uz'
-          ? {grade:answer===exercise.answer?4:0,kind:answer===exercise.answer?'exact':'wrong'}
+        const result = exercise.options
+          ? choiceResult(answer,exercise.answer)
           : spellingResult(answer,exercise.answer,LESSONS[lesson].lang);
         exerciseWork.set(lesson+':'+i,{answer,result}); form.querySelector('.exercise-result').innerHTML = exerciseFeedback(result,exercise.answer,Boolean(exercise.options));
       }
